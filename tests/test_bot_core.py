@@ -110,3 +110,24 @@ class _RecordingAdapter:
 
     def send_file(self, platform_user_id, file_path, caption=""):
         return True
+
+
+def test_payer_without_reference_shows_manual_instructions(db, app, monkeypatch):
+    from app.models.subscription import Payment, PaymentMethod, PaymentStatus
+
+    monkeypatch.setattr(
+        "app.tasks.celery_app.notify_admin_payment.delay", lambda *a, **k: None
+    )
+    app.config["ADMIN_MSISDN"] = "237686683246"
+    _, responses = handle_text(db, "payer 1m", uid="payer1")
+    text = " ".join(responses)
+    assert "237686683246" in text
+    assert "2500 XAF" in text
+    payment = Payment.query.filter_by(
+        user=User.query.filter_by(platform_user_id="payer1").first()
+    ).first()
+    assert payment is not None
+    assert payment.method == PaymentMethod.MANUAL
+    assert payment.status == PaymentStatus.PENDING
+    assert len(payment.reference) == 6
+    assert payment.reference in text

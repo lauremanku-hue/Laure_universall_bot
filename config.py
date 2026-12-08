@@ -26,6 +26,8 @@ class Config:
     TRIAL_DAYS = int(os.getenv("TRIAL_DAYS", "3"))
 
     ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "change-me-admin")
+    ADMIN_MSISDN = os.getenv("ADMIN_MSISDN", "")
+    ADMIN_WHATSAPP = os.getenv("ADMIN_WHATSAPP", "")
     ADMIN_CHAT_IDS = [
         cid.strip() for cid in os.getenv("ADMIN_CHAT_IDS", "").split(",") if cid.strip()
     ]

@@ -52,7 +52,8 @@ celery -A app.tasks.celery_app.celery beat --loglevel=info
 | `sticker <texte>` | Créer un sticker | premium |
 | `abonnement` | Tarifs + statut | tous |
 | `payer 1m REF123` | Paiement manuel (référence) | tous |
-| `payer 1m om` | Paiement auto Orange Money (lien) | tous |
+| `payer 1m` | Paiement manuel simple : numéro OM + référence auto | tous |
+| `payer 1m om` | Paiement auto (lien NotchPay / Orange) | tous |
 | `payerauto 1m` | Raccourci paiement Orange Money | tous |
 | `statut` | Jours restants | tous |
 
@@ -123,5 +124,5 @@ Adaptateurs par plateforme : Telegram · Wassenger (WhatsApp) · Facebook · Tik
 ## Tests
 
 ```bash
-pytest -q   # 51 tests (modèles, bot, modules, API, Orange Money, contenus)
+pytest -q   # 52 tests (modèles, bot, modules, API, Orange Money, contenus)
 ```

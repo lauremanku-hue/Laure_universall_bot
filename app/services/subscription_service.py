@@ -48,6 +48,14 @@ OM_CONFIRM = (
     "s'active automatiquement ici. ✅"
 )
 
+MANUAL_PAY_INFO = (
+    "\U0001f4b3 Pour activer *{label}* :\n\n"
+    "1. Envoie *{amount} XAF* par Orange Money au num\u00e9ro\n"
+    "   *{number}*\n"
+    "2. Ta r\u00e9f\u00e9rence de suivi : *{code}*\n"
+    "3. L'admin valide et ton Premium s'active automatiquement ici. \u2705"
+)
+
 PAYMENT_CONFIRM = (
     "✅ Demande de paiement enregistrée (formule *{label}*).\n\n"
     "Elle sera validée par l'administrateur. Tu recevras une confirmation ici. 🙏"

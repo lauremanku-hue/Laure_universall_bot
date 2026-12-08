@@ -1,5 +1,6 @@
 import json
 import re
+import uuid
 
 from app.bot.adapters import IncomingMessage, get_adapter
 from app.extensions import db, get_redis
@@ -95,6 +96,9 @@ class BotCore:
         if method in ("om", "orange", "momo", "auto"):
             return self._handle_auto_payment(user, period_key, parts[3:])
         reference = " ".join(parts[2:])
+        auto_code = not reference
+        if auto_code:
+            reference = uuid.uuid4().hex[:6].upper()
         payment = subs.create_manual_payment(user, period_key, reference)
         if payment is None:
             return ["Formule inconnue. Formules valides : 2w, 1m, 3m, 6m, 1y, 2y."]
@@ -107,6 +111,20 @@ class BotCore:
             reference=payment.reference,
         )
         label = subs.PREMIUM_PERIODS[period_key][0]
+        if auto_code:
+            from flask import current_app
+
+            from app.services.payments import OM_PRICES
+
+            number = current_app.config.get("ADMIN_MSISDN") or "237686683246"
+            return [
+                subs.MANUAL_PAY_INFO.format(
+                    label=label,
+                    amount=OM_PRICES[period_key],
+                    number=number,
+                    code=reference,
+                )
+            ]
         return [subs.PAYMENT_CONFIRM.format(label=label)]
 
     def _handle_auto_payment(self, user: User, period_key: str, args: list[str]) -> list[str]:
