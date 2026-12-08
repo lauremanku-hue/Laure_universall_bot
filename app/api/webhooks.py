@@ -13,13 +13,23 @@ def telegram_webhook():
     message = data.get("message") or data.get("edited_message")
     if not message:
         return jsonify(ok=True)
+    from app.bot.adapters.telegram_adapter import get_bot_username
+    from app.bot.groups import group_command_text
+
     chat = message.get("chat", {})
+    text = group_command_text(
+        message.get("text", "") or "",
+        chat.get("type", "private"),
+        get_bot_username(),
+    )
+    if text is None:
+        return jsonify(ok=True, note="message de groupe ignore")
     from_user = message.get("from", {})
     incoming = IncomingMessage(
         platform="telegram",
         platform_user_id=str(chat.get("id")),
         display_name=from_user.get("first_name") or from_user.get("username"),
-        text=message.get("text", "") or "",
+        text=text,
         raw=data,
     )
     responses = bot.handle(incoming)

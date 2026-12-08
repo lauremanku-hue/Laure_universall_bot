@@ -84,6 +84,57 @@ docker compose restart poller     # relancer le bot
 docker compose down               # tout arreter (les donnees restent)
 ```
 
+## Groupes Telegram et WhatsApp
+
+### Telegram (supporte)
+
+Le bot fonctionne dans les groupes Telegram : il ne repond **que** lorsqu'on
+lui parle (commande `/aide` ou mention `@nomdubot comment jouer ?`), pour ne
+pas polluer les conversations. Ajoute simplement le bot au groupe ; le mode
+*privacy* par defaut de BotFather convient tel quel.
+
+### WhatsApp (supporte, via Wassenger)
+
+Le numero WhatsApp connecte a Wassenger peut etre ajoute aux groupes :
+les messages du groupe arrivent au bot et il y repond. Pour limiter le bruit,
+preferer un groupe dedie au bot.
+
+### Facebook (limite)
+
+Meta n'autorise pas les bots dans les **groupes** Facebook. Le bot peut en
+revanche dialoguer via la **Page** Facebook (Messenger). Les groupes
+d'utilisateurs ne sont pas supportes par l'API Meta.
+
+## Tester WhatsApp et Facebook sans domaine
+
+Les webhooks Wassenger et Facebook exigent une URL publique HTTPS. Pendant
+les tests, un tunnel gratuit suffit (ngrok ou Cloudflare Tunnel) :
+
+```bash
+# sur le serveur, exposer le port 5000
+ngrok http 5000          # donne https://xxxx.ngrok-free.app
+# ou : cloudflared tunnel --url http://localhost:5000
+```
+
+- **WhatsApp (Wassenger)** : compte sur wassenger.com (essai gratuit),
+  connecter le numero via QR code, recuperer `WASSENGER_API_KEY` et
+  `WASSENGER_DEVICE` dans le `.env`, puis mettre l'URL de webhook
+  `https://xxxx.ngrok-free.app/webhooks/wassenger` dans le tableau de bord.
+- **Facebook** : app sur developers.facebook.com, produit *Messenger*,
+  Page Facebook, token de page dans `FACEBOOK_PAGE_TOKEN`, verify token dans
+  `FACEBOOK_VERIFY_TOKEN`, puis webhook
+  `https://xxxx.ngrok-free.app/webhooks/facebook`.
+
+Telegram, lui, marche sans aucune URL publique (mode polling).
+
+## Heberger gratuitement
+
+| Option | Notes |
+|---|---|
+| **Oracle Cloud Free Tier** | VPS gratuit a vie (ARM, 4 coeurs / 24 Go) — la meilleure option gratuite permanente ; demande une carte pour verification |
+| **Ton propre PC** | Suffisant pour les tests : Docker + polling, a condition de le laisser allume |
+| Railway / Render (free) | Services qui s'endorment ou quotas limites — deconseille pour un bot 24h/24 |
+
 ## Voie B — Production complete (plus tard)
 
 Quand le volume augmente : nom de domaine + HTTPS + webhooks Telegram et

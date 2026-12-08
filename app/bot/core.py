@@ -48,7 +48,7 @@ class BotCore:
             return ["Envoie-moi une commande, ou tape *aide*. 🙂"]
 
         parts = text.lower().split()
-        command = parts[0]
+        command = parts[0].lstrip("/")
 
         if text.isdigit() and self._state(user).get("quiz"):
             return [self._continue_quiz(user, text)]

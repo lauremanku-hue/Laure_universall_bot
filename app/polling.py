@@ -10,19 +10,27 @@ import requests
 from app import create_app
 from app.bot.adapters import IncomingMessage
 from app.bot.core import BotCore
+from app.bot.groups import group_command_text
 
 
-def process_update(data: dict, bot: BotCore | None = None) -> list[str]:
+def process_update(
+    data: dict, bot: BotCore | None = None, bot_username: str | None = None
+) -> list[str]:
     message = data.get("message") or data.get("edited_message")
     if not message:
         return []
     chat = message.get("chat", {})
+    text = group_command_text(
+        message.get("text", "") or "", chat.get("type", "private"), bot_username
+    )
+    if text is None:
+        return []
     from_user = message.get("from", {})
     incoming = IncomingMessage(
         platform="telegram",
         platform_user_id=str(chat.get("id")),
         display_name=from_user.get("first_name") or from_user.get("username"),
-        text=message.get("text", "") or "",
+        text=text,
         raw=data,
     )
     bot = bot or BotCore()
@@ -41,9 +49,12 @@ def run_polling() -> None:
     except requests.RequestException:
         pass
 
+    from app.bot.adapters.telegram_adapter import get_bot_username
+
     bot = BotCore()
     offset = 0
     with app.app_context():
+        bot_username = get_bot_username()
         print("LAURE-UNIVERSEL a l'ecoute (Telegram polling). Ctrl+C pour arreter.")
         while True:
             try:
@@ -63,7 +74,7 @@ def run_polling() -> None:
             for update in data.get("result", []):
                 offset = update["update_id"] + 1
                 try:
-                    process_update(update, bot)
+                    process_update(update, bot, bot_username)
                 except Exception:
                     app.logger.exception("polling update error")
 

@@ -48,3 +48,23 @@ class TelegramAdapter(BaseAdapter):
         except (OSError, requests.RequestException):
             current_app.logger.exception("telegram send_file error")
             return False
+
+
+_username_cache = {"value": None}
+
+
+def get_bot_username() -> str | None:
+    """Username public du bot (cache), via l'API getMe."""
+    if _username_cache["value"] is not None:
+        return _username_cache["value"] or None
+    token = current_app.config.get("TELEGRAM_BOT_TOKEN", "")
+    if not token:
+        return None
+    try:
+        resp = requests.get(f"{API_BASE.format(token=token)}/getMe", timeout=10)
+        username = (resp.json().get("result") or {}).get("username")
+    except requests.RequestException:
+        current_app.logger.exception("telegram getMe error")
+        username = None
+    _username_cache["value"] = username or ""
+    return username
