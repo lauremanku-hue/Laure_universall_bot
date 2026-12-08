@@ -120,41 +120,45 @@ def _build_bot():
     return BotCore()
 
 
-@celery.task(name="app.tasks.celery_app.poll_momo_payment")
-def poll_momo_payment(payment_public_id: str, attempt: int = 0):
-    """Interroge MTN MoMo et active/annule le premium selon le résultat."""
+@celery.task(name="app.tasks.celery_app.poll_orange_payment")
+def poll_orange_payment(payment_public_id: str, attempt: int = 0):
+    """Interroge Orange Money et active/annule le premium selon le résultat."""
     from app.extensions import db
     from app.models.subscription import Payment, PaymentStatus
-    from app.models.user import aware, utcnow
-    from app.services import momo
+    from app.models.user import aware
+    from app.services import orange_money
 
     app = _flask_app()
     with app.app_context():
         payment = Payment.query.filter_by(public_id=payment_public_id).first()
         if payment is None or payment.status != PaymentStatus.PENDING:
-            return f"ignoré ({payment_public_id})"
+            return f"ignor\u00e9 ({payment_public_id})"
 
-        status = momo.get_status(payment.provider_ref)
-        if status == "SUCCESSFUL":
+        status = orange_money.get_transaction_status(
+            order_id=payment.reference,
+            amount=payment.amount,
+            pay_token=payment.provider_ref,
+        )
+        if status == "SUCCESS":
             label = payment.approve()
             _notify_user(
                 payment,
-                f"🎉 Paiement MoMo reçu ! Ton abonnement *{label}* est actif jusqu'au "
-                f"{aware(payment.user.premium_until):%d/%m/%Y}. Bon amusement ! 🚀",
+                f"\U0001f389 Paiement Orange Money re\u00e7u ! Ton abonnement *{label}* est actif jusqu'au "
+                f"{aware(payment.user.premium_until):%d/%m/%Y}. Bon amusement ! \U0001f680",
             )
-            return "activé"
-        if status == "FAILED":
+            return "activ\u00e9"
+        if status in ("FAILED", "EXPIRED", "CANCELLED"):
             payment.reject()
             _notify_user(
                 payment,
-                "❌ Le paiement MoMo a échoué ou a été refusé. Réessaie avec "
-                "`payer <formule> momo <numéro>` ou passe par le paiement manuel.",
+                "\u274c Le paiement Orange Money a \u00e9chou\u00e9 ou a \u00e9t\u00e9 annul\u00e9. "
+                "R\u00e9essaie avec `payer <formule> om` ou passe par le paiement manuel.",
             )
-            return "échoué"
+            return "\u00e9chou\u00e9"
 
         if attempt < 3:
-            poll_momo_payment.apply_async(
-                (payment_public_id, attempt + 1), countdown=20
+            poll_orange_payment.apply_async(
+                (payment_public_id, attempt + 1), countdown=30
             )
             return f"en attente (essai {attempt + 1})"
         return "toujours en attente (le sweep prendra le relais)"
@@ -162,7 +166,7 @@ def poll_momo_payment(payment_public_id: str, attempt: int = 0):
 
 @celery.task(name="app.tasks.celery_app.sweep_pending_auto_payments")
 def sweep_pending_auto_payments():
-    """Expire les encaissements MoMo restés sans réponse plus de 15 minutes."""
+    """Expire les paiements Orange Money restés sans réponse plus de 30 minutes."""
     from datetime import timedelta
 
     from app.extensions import db
@@ -171,7 +175,7 @@ def sweep_pending_auto_payments():
 
     app = _flask_app()
     with app.app_context():
-        cutoff = utcnow() - timedelta(minutes=15)
+        cutoff = utcnow() - timedelta(minutes=30)
         expired = 0
         pending = Payment.query.filter_by(
             method=PaymentMethod.AUTO, status=PaymentStatus.PENDING
@@ -181,8 +185,8 @@ def sweep_pending_auto_payments():
                 payment.reject()
                 _notify_user(
                     payment,
-                    "⌛ La demande de paiement MoMo a expiré sans confirmation. "
-                    "Relance avec `payer <formule> momo <numéro>`.",
+                    "⌛ Le lien de paiement Orange Money a expiré sans confirmation. "
+                    "Relance avec `payer <formule> om`.",
                 )
                 expired += 1
         return expired

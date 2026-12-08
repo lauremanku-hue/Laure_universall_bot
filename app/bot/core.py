@@ -87,12 +87,12 @@ class BotCore:
 
     def _handle_payment(self, user: User, parts: list[str]) -> list[str]:
         if parts[0] == "payerauto" and len(parts) >= 2:
-            parts = ["payer", parts[1], "momo"] + parts[2:]
+            parts = ["payer", parts[1], "om"] + parts[2:]
         if len(parts) < 2:
             return [subs.abonnement_text(user)]
         period_key = parts[1]
         method = parts[2].lower() if len(parts) > 2 else "manual"
-        if method in ("momo", "auto"):
+        if method in ("om", "orange", "momo", "auto"):
             return self._handle_auto_payment(user, period_key, parts[3:])
         reference = " ".join(parts[2:])
         payment = subs.create_manual_payment(user, period_key, reference)
@@ -118,8 +118,8 @@ class BotCore:
             return [error]
         label = subs.PREMIUM_PERIODS[payment.period_key][0]
         return [
-            subs.MOMO_CONFIRM.format(
-                phone=payment.payer_phone,
+            subs.OM_CONFIRM.format(
+                url=payment.payment_url,
                 amount=int(payment.amount),
                 currency=payment.currency,
                 label=label,

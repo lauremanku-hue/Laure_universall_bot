@@ -93,22 +93,22 @@ def tiktok_webhook():
     return jsonify(ok=True, note="tiktok: envoi de messages indisponible via l'API publique")
 
 
-@webhooks_bp.post("/webhooks/momo")
-def momo_webhook():
-    """Callback MTN MoMo : on relance immédiatement la vérification du statut.
+@webhooks_bp.post("/webhooks/orange")
+def orange_webhook():
+    """Notification Orange Money (notif_url).
 
-    Le payload de l'opérateur n'est pas cru : le statut est toujours
-    re-vérifié côté API MoMo (poll_momo_payment).
+    Le payload n'est pas cru : on retrouve le paiement par notif_token puis
+    on re-vérifie le statut côté API Orange (poll_orange_payment).
     """
     data = request.get_json(silent=True) or {}
-    reference_id = data.get("referenceId") or data.get("reference_id")
-    if not reference_id:
-        return jsonify(ok=False, error="referenceId manquant"), 400
+    notif_token = data.get("notif_token") or data.get("notifToken")
+    if not notif_token:
+        return jsonify(ok=False, error="notif_token manquant"), 400
     from app.models.subscription import Payment
-    from app.tasks.celery_app import poll_momo_payment
+    from app.tasks.celery_app import poll_orange_payment
 
-    payment = Payment.query.filter_by(provider_ref=reference_id).first()
+    payment = Payment.query.filter_by(notif_token=notif_token).first()
     if payment is None:
         return jsonify(ok=True, note="paiement inconnu")
-    poll_momo_payment.delay(payment.public_id)
+    poll_orange_payment.delay(payment.public_id)
     return jsonify(ok=True)

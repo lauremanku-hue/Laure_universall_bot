@@ -28,7 +28,7 @@ Le bot est joignable par **lien direct, numéro, email ou pseudo** — les champ
 | Monétisation | Essai gratuit 3 jours | ✅ implémenté |
 | Monétisation | Premium 2 semaines → 2 ans | ✅ implémenté (6 formules) |
 | Monétisation | Paiement manuel (validation admin) | ✅ implémenté |
-| Monétisation | Paiement automatique | ✅ implémenté (MTN MoMo) |
+| Monétisation | Paiement automatique | ✅ implémenté (Orange Money) |
 | Admin | API d'administration REST | ✅ implémenté |
 | Admin | Application Flutter | ✅ incluse (admin_app/, à compiler) |
 
@@ -42,10 +42,10 @@ Le bot est joignable par **lien direct, numéro, email ou pseudo** — les champ
   - *Manuel* : l'utilisateur envoie `payer <formule> <référence>` ; un paiement
     `pending` est créé ; l'admin valide via l'API ; l'utilisateur est notifié
     dans sa conversation.
-  - *Auto (MTN MoMo)* : `payer <formule> momo <numéro>` déclenche une demande
-    d'encaissement ; le webhook `/webhooks/momo` et le polling Celery vérifient
-    le statut ; premium activé et utilisateur notifié automatiquement.
-    Expiration après 15 min sans confirmation.
+  - *Auto (Orange Money)* : `payer <formule> om` génère un lien de paiement ;
+    l'utilisateur paie avec son compte OM ; la notification `/webhooks/orange`
+    et le polling Celery vérifient le statut ; premium activé et utilisateur
+    notifié automatiquement. Expiration après 30 min sans confirmation.
 
 ## 4. Architecture technique
 

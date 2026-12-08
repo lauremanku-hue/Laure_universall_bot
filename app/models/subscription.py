@@ -62,6 +62,8 @@ class Payment(db.Model):
     currency = db.Column(db.String(8), default="USD")
     payer_phone = db.Column(db.String(20))
     provider_ref = db.Column(db.String(64), index=True)
+    payment_url = db.Column(db.String(512))
+    notif_token = db.Column(db.String(128), index=True)
     method = db.Column(db.Enum(PaymentMethod), default=PaymentMethod.MANUAL, nullable=False)
     status = db.Column(db.Enum(PaymentStatus), default=PaymentStatus.PENDING, nullable=False)
     reference = db.Column(db.String(255))
@@ -112,6 +114,7 @@ class Payment(db.Model):
             "amount": self.amount,
             "currency": self.currency,
             "payer_phone": self.payer_phone,
+            "payment_url": self.payment_url,
             "reference": self.reference,
             "note": self.note,
             "created_at": self.created_at.isoformat() if self.created_at else None,

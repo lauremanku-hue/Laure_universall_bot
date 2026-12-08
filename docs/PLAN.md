@@ -13,11 +13,12 @@
 ## Phase 2 — Paiement auto & back-office (FAIT dans cette livraison)
 
 1. **Paiement automatique** ✅
-   - Intégration MTN MoMo Collections (sandbox → production Cameroun) :
-     `app/services/momo.py` + `app/services/payments.py`.
-   - Webhook opérateur `/webhooks/momo` → re-vérification statut → activation
-     auto du premium + notification utilisateur ; expiration 15 min (Celery beat).
-   - Commandes bot : `payer <formule> momo <numéro>` et `payerauto`.
+   - Intégration Orange Money Web Payment (dev → prod Cameroun) :
+     `app/services/orange_money.py` + `app/services/payments.py`.
+   - Lien de paiement envoyé dans la conversation ; webhook opérateur
+     `/webhooks/orange` + polling Celery → activation auto du premium et
+     notification utilisateur ; expiration 30 min (Celery beat).
+   - Commandes bot : `payer <formule> om` et `payerauto <formule>`.
 2. **Back-office des contenus** ✅
    - Modèle `ContentItem` + endpoints admin CRUD `/api/admin/content`
      (quiz, cours, devinettes, citations) ; les modules lisent la base d'abord,
@@ -35,6 +36,8 @@ ALTER TABLE payments ADD COLUMN IF NOT EXISTS amount FLOAT DEFAULT 0;
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS currency VARCHAR(8) DEFAULT 'USD';
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS payer_phone VARCHAR(20);
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS provider_ref VARCHAR(64);
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS payment_url VARCHAR(512);
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS notif_token VARCHAR(128);
 CREATE TABLE IF NOT EXISTS content_items (
   id SERIAL PRIMARY KEY,
   item_type VARCHAR(20) NOT NULL,
@@ -75,5 +78,5 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 
 ```bash
 pip install -r requirements.txt
-pytest -q        # 40 tests : modèles, bot core, modules, API, MoMo, contenus
+pytest -q        # 41 tests : modèles, bot core, modules, API, Orange Money, contenus
 ```
