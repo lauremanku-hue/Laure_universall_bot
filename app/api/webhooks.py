@@ -44,14 +44,33 @@ def wassenger_webhook():
         payload = event.get("data", event)
         if event.get("event") not in (None, "message", "message:inbound"):
             continue
-        from_user = payload.get("from") or payload.get("chat", {}).get("id")
+        chat = payload.get("chat") or {}
+        chat_id = str(chat.get("id") or "")
+        is_group = chat_id.endswith("@g.us") or chat.get("type") == "group"
+        text = payload.get("body", "") or ""
+        if is_group:
+            # Dans un groupe : repondre au groupe, et uniquement si le bot
+            # est mentionne (numero configure) ou qu'il s'agit d'une commande.
+            bot_number = current_app.config.get("WHATSAPP_BOT_NUMBER", "")
+            mentioned = bool(bot_number) and (
+                bot_number in text or f"@{bot_number}" in text
+            )
+            if not (mentioned or text.strip().startswith("/")):
+                continue
+            if bot_number:
+                text = text.replace(f"@{bot_number}", " ").replace(bot_number, " ")
+            from_user = chat_id
+        else:
+            from_user = payload.get("from") or chat_id
         if not from_user:
             continue
         incoming = IncomingMessage(
             platform="whatsapp",
-            platform_user_id=str(from_user).split("@")[0].replace("+", ""),
+            platform_user_id=str(from_user).split("@")[0].replace("+", "")
+            if not is_group
+            else from_user,
             display_name=(payload.get("contact") or {}).get("name"),
-            text=payload.get("body", "") or "",
+            text=text,
             raw=event,
         )
         bot.handle(incoming)

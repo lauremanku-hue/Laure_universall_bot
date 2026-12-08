@@ -38,6 +38,7 @@ class Config:
     WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
     WASSENGER_API_KEY = os.getenv("WASSENGER_API_KEY", "")
     WASSENGER_DEVICE = os.getenv("WASSENGER_DEVICE", "")
+    WHATSAPP_BOT_NUMBER = os.getenv("WHATSAPP_BOT_NUMBER", "")
     FACEBOOK_PAGE_TOKEN = os.getenv("FACEBOOK_PAGE_TOKEN", "")
     FACEBOOK_VERIFY_TOKEN = os.getenv("FACEBOOK_VERIFY_TOKEN", "laure-verify")
 

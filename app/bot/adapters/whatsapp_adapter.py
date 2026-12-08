@@ -19,6 +19,13 @@ class WhatsAppAdapter(BaseAdapter):
             "Content-Type": "application/json",
         }
 
+    @staticmethod
+    def _target(platform_user_id: str) -> dict:
+        """Destinataire : chatId pour un groupe (@g.us), phone sinon."""
+        if "@" in str(platform_user_id):
+            return {"chatId": platform_user_id}
+        return {"phone": platform_user_id}
+
     def send_text(self, platform_user_id: str, text: str) -> bool:
         if not current_app.config["WASSENGER_API_KEY"]:
             return False
@@ -26,7 +33,7 @@ class WhatsAppAdapter(BaseAdapter):
             resp = requests.post(
                 API_URL,
                 headers=self._headers(),
-                json={"phone": platform_user_id, "message": text},
+                json={**self._target(platform_user_id), "message": text},
                 timeout=20,
             )
             return resp.status_code < 400
@@ -42,7 +49,7 @@ class WhatsAppAdapter(BaseAdapter):
                 resp = requests.post(
                     API_URL + "/media",
                     headers=self._headers(),
-                    data={"phone": platform_user_id, "message": caption},
+                    data={**self._target(platform_user_id), "message": caption},
                     files={"file": fh},
                     timeout=120,
                 )
