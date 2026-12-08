@@ -73,6 +73,11 @@ GET    /api/admin/subscriptions
 GET    /api/admin/stats
 ```
 
+## Deploiement
+
+Guide complet pas a pas : [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)
+(VPS + polling Telegram, sans domaine requis).
+
 ## Paiement automatique (NotchPay ou Orange Money)
 
 Deux fournisseurs au choix via `PAYMENT_PROVIDER` dans `.env` :
