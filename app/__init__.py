@@ -19,6 +19,12 @@ def create_app(config_object=Config) -> Flask:
 
     with app.app_context():
         db.create_all()
+        try:
+            from app.services.content_seed import seed_content_if_empty
+
+            seed_content_if_empty()
+        except Exception:
+            app.logger.exception("seed content échoué (non bloquant)")
 
     @app.get("/health")
     def health():

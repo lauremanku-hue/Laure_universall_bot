@@ -91,3 +91,24 @@ def tiktok_webhook():
         )
         bot.handle(incoming)
     return jsonify(ok=True, note="tiktok: envoi de messages indisponible via l'API publique")
+
+
+@webhooks_bp.post("/webhooks/momo")
+def momo_webhook():
+    """Callback MTN MoMo : on relance immédiatement la vérification du statut.
+
+    Le payload de l'opérateur n'est pas cru : le statut est toujours
+    re-vérifié côté API MoMo (poll_momo_payment).
+    """
+    data = request.get_json(silent=True) or {}
+    reference_id = data.get("referenceId") or data.get("reference_id")
+    if not reference_id:
+        return jsonify(ok=False, error="referenceId manquant"), 400
+    from app.models.subscription import Payment
+    from app.tasks.celery_app import poll_momo_payment
+
+    payment = Payment.query.filter_by(provider_ref=reference_id).first()
+    if payment is None:
+        return jsonify(ok=True, note="paiement inconnu")
+    poll_momo_payment.delay(payment.public_id)
+    return jsonify(ok=True)

@@ -58,6 +58,10 @@ class Payment(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     subscription_id = db.Column(db.Integer, db.ForeignKey("subscriptions.id"))
     period_key = db.Column(db.String(8), nullable=False)
+    amount = db.Column(db.Float, default=0.0)
+    currency = db.Column(db.String(8), default="USD")
+    payer_phone = db.Column(db.String(20))
+    provider_ref = db.Column(db.String(64), index=True)
     method = db.Column(db.Enum(PaymentMethod), default=PaymentMethod.MANUAL, nullable=False)
     status = db.Column(db.Enum(PaymentStatus), default=PaymentStatus.PENDING, nullable=False)
     reference = db.Column(db.String(255))
@@ -81,7 +85,7 @@ class Payment(db.Model):
                 user=self.user,
                 period_key=self.period_key,
                 period_label=label,
-                amount=self.price,
+                amount=self.amount or self.price,
                 expires_at=self.user.premium_until,
             )
             db.session.add(sub)
@@ -105,6 +109,9 @@ class Payment(db.Model):
             "method": self.method.value,
             "status": self.status.value,
             "price": self.price,
+            "amount": self.amount,
+            "currency": self.currency,
+            "payer_phone": self.payer_phone,
             "reference": self.reference,
             "note": self.note,
             "created_at": self.created_at.isoformat() if self.created_at else None,

@@ -86,9 +86,14 @@ class BotCore:
         return ["Je n'ai pas compris 🤔. Tape *aide* pour voir les commandes disponibles !"]
 
     def _handle_payment(self, user: User, parts: list[str]) -> list[str]:
+        if parts[0] == "payerauto" and len(parts) >= 2:
+            parts = ["payer", parts[1], "momo"] + parts[2:]
         if len(parts) < 2:
             return [subs.abonnement_text(user)]
         period_key = parts[1]
+        method = parts[2].lower() if len(parts) > 2 else "manual"
+        if method in ("momo", "auto"):
+            return self._handle_auto_payment(user, period_key, parts[3:])
         reference = " ".join(parts[2:])
         payment = subs.create_manual_payment(user, period_key, reference)
         if payment is None:
@@ -103,6 +108,23 @@ class BotCore:
         )
         label = subs.PREMIUM_PERIODS[period_key][0]
         return [subs.PAYMENT_CONFIRM.format(label=label)]
+
+    def _handle_auto_payment(self, user: User, period_key: str, args: list[str]) -> list[str]:
+        from app.services import payments
+
+        phone = args[0] if args else (user.phone or "")
+        payment, error = payments.initiate_auto_payment(user, period_key, phone)
+        if error:
+            return [error]
+        label = subs.PREMIUM_PERIODS[payment.period_key][0]
+        return [
+            subs.MOMO_CONFIRM.format(
+                phone=payment.payer_phone,
+                amount=int(payment.amount),
+                currency=payment.currency,
+                label=label,
+            )
+        ]
 
     def _handle_quiz(self, user: User, parts: list[str]) -> list[str]:
         subject = parts[1] if len(parts) > 1 else "it"

@@ -36,6 +36,14 @@ class Config:
     FACEBOOK_PAGE_TOKEN = os.getenv("FACEBOOK_PAGE_TOKEN", "")
     FACEBOOK_VERIFY_TOKEN = os.getenv("FACEBOOK_VERIFY_TOKEN", "laure-verify")
 
+    MOMO_BASE_URL = os.getenv("MOMO_BASE_URL", "https://sandbox.momodeveloper.mtn.com")
+    MOMO_SUBSCRIPTION_KEY = os.getenv("MOMO_SUBSCRIPTION_KEY", "")
+    MOMO_API_USER = os.getenv("MOMO_API_USER", "")
+    MOMO_API_KEY = os.getenv("MOMO_API_KEY", "")
+    MOMO_TARGET_ENV = os.getenv("MOMO_TARGET_ENV", "sandbox")
+    MOMO_CALLBACK_URL = os.getenv("MOMO_CALLBACK_URL", "")
+    MOMO_CURRENCY = os.getenv("MOMO_CURRENCY", "EUR")
+
     STICKER_UPLOAD_DIR = os.getenv("STICKER_UPLOAD_DIR", "/tmp/laure_stickers")
     DOWNLOAD_DIR = os.getenv("DOWNLOAD_DIR", "/tmp/laure_downloads")
 

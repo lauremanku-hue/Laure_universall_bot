@@ -3,6 +3,7 @@ from functools import wraps
 from flask import Blueprint, current_app, g, jsonify, request
 
 from app.extensions import db
+from app.models.content import ContentItem
 from app.models.subscription import Payment, PaymentStatus, Subscription
 from app.models.user import User
 
@@ -135,3 +136,69 @@ def _bot():
     from app.bot.core import BotCore
 
     return BotCore()
+
+
+CONTENT_TYPES = {"quiz", "course", "riddle", "motivation"}
+
+
+@admin_bp.get("/content")
+@require_admin
+def list_content():
+    query = ContentItem.query.order_by(ContentItem.id.desc())
+    item_type = request.args.get("type")
+    subject = request.args.get("subject")
+    if item_type:
+        query = query.filter_by(item_type=item_type)
+    if subject:
+        query = query.filter_by(subject=subject)
+    items = query.limit(500).all()
+    return jsonify(content=[i.to_dict() for i in items])
+
+
+@admin_bp.post("/content")
+@require_admin
+def create_content():
+    data = request.get_json(silent=True) or {}
+    item_type = (data.get("type") or "").strip()
+    if item_type not in CONTENT_TYPES:
+        return jsonify(error=f"type invalide, valeurs: {sorted(CONTENT_TYPES)}"), 400
+    payload = data.get("payload")
+    if payload in (None, "", {}):
+        return jsonify(error="payload requis"), 400
+    item = ContentItem(
+        item_type=item_type,
+        subject=(data.get("subject") or None),
+        payload=payload,
+        active=bool(data.get("active", True)),
+    )
+    db.session.add(item)
+    db.session.commit()
+    return jsonify(content=item.to_dict()), 201
+
+
+@admin_bp.patch("/content/<int:item_id>")
+@require_admin
+def update_content(item_id):
+    item = ContentItem.query.get(item_id)
+    if item is None:
+        return jsonify(error="not found"), 404
+    data = request.get_json(silent=True) or {}
+    if "subject" in data:
+        item.subject = data["subject"] or None
+    if "payload" in data and data["payload"] not in (None, "", {}):
+        item.payload = data["payload"]
+    if "active" in data:
+        item.active = bool(data["active"])
+    db.session.commit()
+    return jsonify(content=item.to_dict())
+
+
+@admin_bp.delete("/content/<int:item_id>")
+@require_admin
+def delete_content(item_id):
+    item = ContentItem.query.get(item_id)
+    if item is None:
+        return jsonify(error="not found"), 404
+    db.session.delete(item)
+    db.session.commit()
+    return jsonify(ok=True)

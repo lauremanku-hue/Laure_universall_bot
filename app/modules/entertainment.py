@@ -20,9 +20,21 @@ def roll_dice(count: int = 1, faces: int = 6) -> str:
     return f"{emoji} {detail} = *{total}*"
 
 
+def _content(item_type: str, subject: str | None = None) -> list:
+    try:
+        from app.models.content import ContentItem
+
+        query = ContentItem.query.filter_by(item_type=item_type, active=True)
+        if subject:
+            query = query.filter_by(subject=subject)
+        return [item.payload for item in query.all()]
+    except Exception:
+        return []
+
+
 def riddle(category: str = "afrique") -> tuple[str, str]:
     category = category.lower().strip()
-    pool = RIDDLES.get(category) or random.choice(list(RIDDLES.values()))
+    pool = _content("riddle", category) or RIDDLES.get(category) or random.choice(list(RIDDLES.values()))
     item = random.choice(pool)
     message = (
         f"🧠 *Devinette ({category or 'hasard'})*\n\n{item['q']}\n\n"
@@ -38,4 +50,5 @@ def reveal_riddle(last_answer: str | None) -> str:
 
 
 def motivation() -> str:
-    return f"✨ {random.choice(MOTIVATIONS)}"
+    pool = _content("motivation") or MOTIVATIONS
+    return f"✨ {random.choice(pool)}"

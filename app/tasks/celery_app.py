@@ -18,6 +18,10 @@ celery.conf.update(
         "daily-trial-expiry-sweep": {
             "task": "app.tasks.celery_app.sweep_expired_trials",
             "schedule": crontab(hour=8, minute=0),
+        },
+        "pending-auto-payments-sweep": {
+            "task": "app.tasks.celery_app.sweep_pending_auto_payments",
+            "schedule": crontab(minute="*/5"),
         }
     },
 )
@@ -114,3 +118,77 @@ def _build_bot():
     from app.bot.core import BotCore
 
     return BotCore()
+
+
+@celery.task(name="app.tasks.celery_app.poll_momo_payment")
+def poll_momo_payment(payment_public_id: str, attempt: int = 0):
+    """Interroge MTN MoMo et active/annule le premium selon le résultat."""
+    from app.extensions import db
+    from app.models.subscription import Payment, PaymentStatus
+    from app.models.user import aware, utcnow
+    from app.services import momo
+
+    app = _flask_app()
+    with app.app_context():
+        payment = Payment.query.filter_by(public_id=payment_public_id).first()
+        if payment is None or payment.status != PaymentStatus.PENDING:
+            return f"ignoré ({payment_public_id})"
+
+        status = momo.get_status(payment.provider_ref)
+        if status == "SUCCESSFUL":
+            label = payment.approve()
+            _notify_user(
+                payment,
+                f"🎉 Paiement MoMo reçu ! Ton abonnement *{label}* est actif jusqu'au "
+                f"{aware(payment.user.premium_until):%d/%m/%Y}. Bon amusement ! 🚀",
+            )
+            return "activé"
+        if status == "FAILED":
+            payment.reject()
+            _notify_user(
+                payment,
+                "❌ Le paiement MoMo a échoué ou a été refusé. Réessaie avec "
+                "`payer <formule> momo <numéro>` ou passe par le paiement manuel.",
+            )
+            return "échoué"
+
+        if attempt < 3:
+            poll_momo_payment.apply_async(
+                (payment_public_id, attempt + 1), countdown=20
+            )
+            return f"en attente (essai {attempt + 1})"
+        return "toujours en attente (le sweep prendra le relais)"
+
+
+@celery.task(name="app.tasks.celery_app.sweep_pending_auto_payments")
+def sweep_pending_auto_payments():
+    """Expire les encaissements MoMo restés sans réponse plus de 15 minutes."""
+    from datetime import timedelta
+
+    from app.extensions import db
+    from app.models.subscription import Payment, PaymentMethod, PaymentStatus
+    from app.models.user import aware, utcnow
+
+    app = _flask_app()
+    with app.app_context():
+        cutoff = utcnow() - timedelta(minutes=15)
+        expired = 0
+        pending = Payment.query.filter_by(
+            method=PaymentMethod.AUTO, status=PaymentStatus.PENDING
+        ).all()
+        for payment in pending:
+            if aware(payment.created_at) < cutoff:
+                payment.reject()
+                _notify_user(
+                    payment,
+                    "⌛ La demande de paiement MoMo a expiré sans confirmation. "
+                    "Relance avec `payer <formule> momo <numéro>`.",
+                )
+                expired += 1
+        return expired
+
+
+def _notify_user(payment, text: str):
+    from app.bot.core import BotCore
+
+    BotCore().send_message(payment.user.platform.value, payment.user.platform_user_id, text)

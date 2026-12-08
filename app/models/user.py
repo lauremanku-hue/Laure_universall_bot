@@ -52,6 +52,7 @@ class User(db.Model):
     display_name = db.Column(db.String(255))
     email = db.Column(db.String(255))
     pseudo = db.Column(db.String(255))
+    phone = db.Column(db.String(20))
     language = db.Column(db.String(5), default="fr")
     is_admin = db.Column(db.Boolean, default=False)
     status = db.Column(
@@ -127,6 +128,7 @@ class User(db.Model):
             "display_name": self.display_name,
             "email": self.email,
             "pseudo": self.pseudo,
+            "phone": self.phone,
             "status": self.subscription_status.value,
             "days_left": self.days_left,
             "premium_until": self.premium_until.isoformat() if self.premium_until else None,

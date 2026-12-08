@@ -19,7 +19,7 @@ Le bot est joignable par **lien direct, numéro, email ou pseudo** — les champ
 | Accessibilité | Lien direct, numéro, email, pseudo | Partiel (champs en base) |
 | Intelligence | Auto-réponse après 2 min d'inactivité | ✅ implémenté (Celery + Redis) |
 | Éducation | Quiz IT / Sciences | ✅ implémenté |
-| Éducation | Cours IT / Sciences | ✅ implémenté (extensible, JSON → back-office à venir) |
+| Éducation | Cours IT / Sciences | ✅ implémenté (back-office CRUD admin) |
 | Divertissement | Devinettes Afrique / Monde | ✅ implémenté |
 | Divertissement | Citations de motivation | ✅ implémenté |
 | Divertissement | Jeux de dés | ✅ implémenté |
@@ -28,9 +28,9 @@ Le bot est joignable par **lien direct, numéro, email ou pseudo** — les champ
 | Monétisation | Essai gratuit 3 jours | ✅ implémenté |
 | Monétisation | Premium 2 semaines → 2 ans | ✅ implémenté (6 formules) |
 | Monétisation | Paiement manuel (validation admin) | ✅ implémenté |
-| Monétisation | Paiement automatique | 🔲 phase 2 (Mobile Money / Stripe) |
+| Monétisation | Paiement automatique | ✅ implémenté (MTN MoMo) |
 | Admin | API d'administration REST | ✅ implémenté |
-| Admin | Application Flutter | 🔲 phase 2 (consomme l'API) |
+| Admin | Application Flutter | ✅ incluse (admin_app/, à compiler) |
 
 ## 3. Modèle économique
 
@@ -42,7 +42,10 @@ Le bot est joignable par **lien direct, numéro, email ou pseudo** — les champ
   - *Manuel* : l'utilisateur envoie `payer <formule> <référence>` ; un paiement
     `pending` est créé ; l'admin valide via l'API ; l'utilisateur est notifié
     dans sa conversation.
-  - *Auto* : à brancher en phase 2 (webhook opérateur Mobile Money ou Stripe).
+  - *Auto (MTN MoMo)* : `payer <formule> momo <numéro>` déclenche une demande
+    d'encaissement ; le webhook `/webhooks/momo` et le polling Celery vérifient
+    le statut ; premium activé et utilisateur notifié automatiquement.
+    Expiration après 15 min sans confirmation.
 
 ## 4. Architecture technique
 

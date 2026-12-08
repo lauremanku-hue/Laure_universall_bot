@@ -40,6 +40,22 @@ EXPIRED = (
     "Tape `abonnement` pour passer Premium et continuer à profiter du bot. 🚀"
 )
 
+MOMO_CONFIRM = (
+    "📱 Demande de paiement *MTN MoMo* envoyée au +{phone} : "
+    "*{amount} {currency}* pour la formule *{label}*.\n\n"
+    "Confirme sur ton téléphone avec ton code MoMo. "
+    "Ton Premium sera activé automatiquement dès réception. ✅"
+)
+
+MOMO_PRICES = {
+    "2w": 1500,
+    "1m": 2500,
+    "3m": 6000,
+    "6m": 10000,
+    "1y": 18000,
+    "2y": 30000,
+}
+
 PAYMENT_CONFIRM = (
     "✅ Demande de paiement enregistrée (formule *{label}*).\n\n"
     "Elle sera validée par l'administrateur. Tu recevras une confirmation ici. 🙏"
@@ -64,7 +80,8 @@ PRICE_LINES = "\n".join(
 def abonnement_text(user: User) -> str:
     header = "💳 *Formules Premium*\n\n" + PRICE_LINES + "\n\n"
     header += "Paiement manuel : envoie `payer <formule> <ta référence>` après avoir payé à l'admin.\n"
-    header += "Paiement auto : bientôt disponible depuis l'application Laure. 📱\n\n"
+    header += "Paiement auto MoMo : `payer <formule> momo <ton numéro>` (ex : `payer 1m momo 686683246`).\n"
+    header += "Paiement manuel : `payer <formule> <ta référence>`.\n\n"
     return header + f"Ton statut : *{user.subscription_status.value}* ({user.days_left} jour(s) restant(s))"
 
 

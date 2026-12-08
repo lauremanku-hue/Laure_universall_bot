@@ -51,7 +51,9 @@ celery -A app.tasks.celery_app.celery beat --loglevel=info
 | `telecharger <lien>` / `audio <lien>` | Téléchargement | premium |
 | `sticker <texte>` | Créer un sticker | premium |
 | `abonnement` | Tarifs + statut | tous |
-| `payer 1m REF123` | Demande de paiement manuel | tous |
+| `payer 1m REF123` | Paiement manuel (référence) | tous |
+| `payer 1m momo 686683246` | Paiement auto MTN MoMo | tous |
+| `payerauto 1m 686683246` | Raccourci paiement MoMo | tous |
 | `statut` | Jours restants | tous |
 
 ## API admin
@@ -69,6 +71,26 @@ POST   /api/admin/payments/<id>/reject
 GET    /api/admin/subscriptions
 GET    /api/admin/stats
 ```
+
+## Paiement automatique (MTN MoMo)
+
+1. Créer un compte sur [momodeveloper.mtn.com](https://momodeveloper.mtn.com)
+   (produit **Collections**), générer `MOMO_SUBSCRIPTION_KEY`, `MOMO_API_USER`
+   et `MOMO_API_KEY` (sandbox gratuit, puis production Cameroun).
+2. Renseigner les variables `MOMO_*` dans `.env` — en production :
+   `MOMO_BASE_URL=https://prod.momodeveloper.mtn.com`,
+   `MOMO_TARGET_ENV=mtncameroon`, `MOMO_CURRENCY=XAF`.
+3. Le flux : `payer 1m momo 686683246` → demande d'encaissement sur le
+   téléphone → l'utilisateur confirme avec son code MoMo → webhook
+   `/webhooks/momo` + polling Celery → premium activé automatiquement et
+   notification envoyée. Sans confirmation en 15 min, la demande expire.
+
+Tarifs MoMo (XAF) : 2w=1 500 · 1m=2 500 · 3m=6 000 · 6m=10 000 · 1y=18 000 · 2y=30 000.
+
+## App admin Flutter
+
+Voir [admin_app/README.md](admin_app/README.md) : stats, utilisateurs
+(premium/blocage), validation des paiements — consomme l'API REST existante.
 
 ## Architecture
 
@@ -88,5 +110,5 @@ Adaptateurs par plateforme : Telegram · Wassenger (WhatsApp) · Facebook · Tik
 ## Tests
 
 ```bash
-pytest -q   # 28 tests (modèles, bot, modules, API)
+pytest -q   # 40 tests (modèles, bot, modules, API, MoMo, contenus)
 ```

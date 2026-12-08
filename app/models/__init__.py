@@ -1,4 +1,5 @@
 from app.models.user import Platform, SubscriptionStatus, User
+from app.models.content import ContentItem
 from app.models.subscription import (
     Payment,
     PaymentMethod,
@@ -14,4 +15,5 @@ __all__ = [
     "PaymentMethod",
     "PaymentStatus",
     "Subscription",
+    "ContentItem",
 ]

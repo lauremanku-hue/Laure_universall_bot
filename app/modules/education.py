@@ -10,10 +10,23 @@ COURSES = json.loads((DATA_DIR / "courses.json").read_text(encoding="utf-8"))
 SUBJECTS = {"it", "sciences"}
 
 
+def _content(item_type: str, subject: str | None = None) -> list:
+    try:
+        from app.models.content import ContentItem
+
+        query = ContentItem.query.filter_by(item_type=item_type, active=True)
+        if subject:
+            query = query.filter_by(subject=subject)
+        return [item.payload for item in query.all()]
+    except Exception:
+        return []
+
+
 class QuizSession:
     def __init__(self, subject: str):
         self.subject = subject
-        self.questions = random.sample(QUIZZES[subject], k=min(3, len(QUIZZES[subject])))
+        pool = _content("quiz", subject) or QUIZZES.get(subject, [])
+        self.questions = random.sample(pool, k=min(3, len(pool)))
         self.index = 0
         self.score = 0
 
@@ -75,10 +88,11 @@ def start_quiz(subject: str) -> tuple[str, QuizSession] | None:
 
 def list_courses(subject: str) -> str:
     subject = subject.lower().strip()
-    if subject not in COURSES:
+    pool = _content("course", subject) or COURSES.get(subject, [])
+    if not pool:
         return "Matières disponibles : *it*, *sciences*. Exemple : `cours it`"
     lines = [f"📖 Cours *{subject}* disponibles :"]
-    for i, course in enumerate(COURSES[subject], start=1):
+    for i, course in enumerate(pool, start=1):
         lines.append(f"{i}. {course['titre']}")
     lines.append("\nPour lire : `cours it 1`")
     return "\n".join(lines)
@@ -86,7 +100,7 @@ def list_courses(subject: str) -> str:
 
 def read_course(subject: str, number: int) -> str:
     subject = subject.lower().strip()
-    courses = COURSES.get(subject, [])
+    courses = _content("course", subject) or COURSES.get(subject, [])
     if not courses or not 1 <= number <= len(courses):
         return "Cours introuvable. Essaie `cours it` pour la liste."
     course = courses[number - 1]
