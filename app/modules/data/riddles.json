@@ -1,0 +1,14 @@
+{
+  "afrique": [
+    {"q": "Je traverse le fleuve sans me mouiller. Qui suis-je ?", "a": "l'ombre"},
+    {"q": "On me cultive en Afrique de l'Ouest et je devient du chocolat. Qui suis-je ?", "a": "le cacao"},
+    {"q": "Plus je suis chaude, plus je suis fraîche. Qui suis-je ?", "a": "le pain"},
+    {"q": "Ma maison n'a jamais de porte, je la construis chaque nuit. Qui suis-je ?", "a": "l'araignée"}
+  ],
+  "monde": [
+    {"q": "Plus j'en prends, plus j'en laisse. Qui suis-je ?", "a": "les empreintes"},
+    {"q": "Je suis plein de trous mais je retiens l'eau. Qui suis-je ?", "a": "une éponge"},
+    {"q": "Je monte et descends sans bouger. Qui suis-je ?", "a": "l'escalier"},
+    {"q": "Tout le monde me suit mais je ne bouge jamais. Qui suis-je ?", "a": "la route"}
+  ]
+}

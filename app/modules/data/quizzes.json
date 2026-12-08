@@ -1,0 +1,16 @@
+{
+  "it": [
+    {"q": "Que signifie 'CPU' ?", "choices": ["Central Processing Unit", "Computer Personal Unit", "Central Program Unit"], "answer": 0},
+    {"q": "Quel langage exécute un navigateur web ?", "choices": ["Python", "JavaScript", "C++"], "answer": 1},
+    {"q": "Que fait la commande 'mkdir' sous Linux ?", "choices": ["Supprime un dossier", "Crée un dossier", "Liste les fichiers"], "answer": 1},
+    {"q": "HTTP signifie :", "choices": ["HyperText Transfer Protocol", "High Transfer Text Protocol", "Hyper Transfer Text Path"], "answer": 0},
+    {"q": "Quelle base de données est relationnelle ?", "choices": ["Redis", "PostgreSQL", "MongoDB"], "answer": 1}
+  ],
+  "sciences": [
+    {"q": "Quelle est la formule de l'eau ?", "choices": ["CO2", "H2O", "O2"], "answer": 1},
+    {"q": "Combien de planètes dans le système solaire ?", "choices": ["7", "8", "9"], "answer": 1},
+    {"q": "L'unité de la force est :", "choices": ["le Joule", "le Newton", "le Watt"], "answer": 1},
+    {"q": "Le plus grand océan du monde :", "choices": ["Atlantique", "Indien", "Pacifique"], "answer": 2},
+    {"q": "La photosynthèse produit :", "choices": ["Du dioxygène", "Du dioxyde de carbone", "De l'azote"], "answer": 0}
+  ]
+}
