@@ -1,0 +1,116 @@
+import json
+from datetime import datetime, timedelta, timezone
+
+from celery import Celery
+from celery.schedules import crontab
+from flask import current_app
+
+from config import Config
+
+celery = Celery("laure_universel", broker=Config.CELERY_BROKER_URL, backend=Config.CELERY_RESULT_BACKEND)
+
+celery.conf.update(
+    task_serializer="json",
+    accept_content=["json"],
+    result_serializer="json",
+    timezone="UTC",
+    beat_schedule={
+        "daily-trial-expiry-sweep": {
+            "task": "app.tasks.celery_app.sweep_expired_trials",
+            "schedule": crontab(hour=8, minute=0),
+        }
+    },
+)
+
+
+def _flask_app():
+    from app import create_app
+
+    return create_app()
+
+
+@celery.task(name="app.tasks.celery_app.schedule_auto_reply")
+def schedule_auto_reply(platform: str, platform_user_id: str):
+    """Programme l'auto-réponse après 2 minutes d'inactivité de l'utilisateur.
+
+    Si l'utilisateur écrit à nouveau entre-temps, la clé d'activité est
+    rafraîchie par le webhook et la réponse est annulée.
+    """
+    from app.extensions import get_redis
+
+    app = _flask_app()
+    with app.app_context():
+        redis = get_redis()
+        delay = app.config["AUTO_REPLY_DELAY_SECONDS"]
+        key = f"auto_reply:{platform}:{platform_user_id}"
+        redis.set(key, "pending", ex=delay)
+        send_inactivity_reply.apply_async((platform, platform_user_id), countdown=delay)
+
+
+@celery.task(name="app.tasks.celery_app.send_inactivity_reply")
+def send_inactivity_reply(platform: str, platform_user_id: str):
+    from app.extensions import get_redis
+    from app.bot.core import BotCore
+
+    app = _flask_app()
+    with app.app_context():
+        redis = get_redis()
+        key = f"auto_reply:{platform}:{platform_user_id}"
+        if redis.get(key) != b"pending":
+            return f"annulé ({platform}:{platform_user_id})"
+        redis.delete(key)
+        message = (
+            "👋 Toujours là ? Je peux t'aider : quiz, cours, devinettes, "
+            "téléchargements... Tape *aide* pour découvrir tout ça !"
+        )
+        BotCore().send_message(platform, platform_user_id, message)
+        return f"envoyé ({platform}:{platform_user_id})"
+
+
+@celery.task(name="app.tasks.celery_app.notify_admin_payment")
+def notify_admin_payment(user_public_id: str, payment_public_id: str, period_key: str, reference: str):
+    """Notifie l'admin qu'un paiement manuel attend sa validation."""
+    from app.models.user import User
+
+    app = _flask_app()
+    with app.app_context():
+        from app.extensions import db
+
+        user = User.query.filter_by(public_id=user_public_id).first()
+        if user is None:
+            return "utilisateur introuvable"
+        text = (
+            f"💸 *Nouveau paiement à valider*\n\n"
+            f"Utilisateur : {user.display_name or user.public_id} ({user.platform.value})\n"
+            f"Formule : {period_key}\n"
+            f"Référence : {reference or '—'}\n"
+            f"ID paiement : `{payment_public_id}`"
+        )
+        bot = _build_bot()
+        for admin_id in current_app.config["ADMIN_CHAT_IDS"]:
+            bot.send_message(user.platform.value, admin_id, text)
+        db.session.commit()
+        return "notifié"
+
+
+@celery.task(name="app.tasks.celery_app.sweep_expired_trials")
+def sweep_expired_trials():
+    """Marque quotidiennement les essais arrivés à échéance (métriques/logs)."""
+    from app.models.user import SubscriptionStatus, User
+
+    app = _flask_app()
+    with app.app_context():
+        from app.extensions import db
+
+        expired = 0
+        for user in User.query.filter_by(status=SubscriptionStatus.TRIAL).all():
+            if user.subscription_status == SubscriptionStatus.EXPIRED:
+                expired += 1
+        current_app.logger.info("sweep_expired_trials: %s expirés", expired)
+        return expired
+
+
+def _build_bot():
+    from app.bot.core import BotCore
+
+    return BotCore()

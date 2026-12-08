@@ -1,0 +1,11 @@
+{
+  "it": [
+    {"titre": "Intro au HTML", "contenu": "Le HTML structure une page web avec des balises : <h1> titre, <p> paragraphe, <a> lien. Un fichier HTML se termine par .html et s'ouvre dans le navigateur."},
+    {"titre": "Intro à Python", "contenu": "Python est un langage lisible : print('Bonjour') affiche du texte. Les variables n'ont pas besoin de type déclaré, et l'indentation délimite les blocs de code."},
+    {"titre": "C'est quoi une API ?", "contenu": "Une API permet à deux logiciels de communiquer. Exemple : ton application demande la météo à un serveur via une URL et reçoit une réponse en JSON."}
+  ],
+  "sciences": [
+    {"titre": "La cellule", "contenu": "La cellule est l'unité de base du vivant. Elle contient un noyau (ADN), un cytoplasme et des organites comme les mitochondries qui produisent l'énergie."},
+    {"titre": "Les états de la matière", "contenu": "La matière existe en 3 états : solide (forme fixe), liquide (volume fixe), gazeux (ni forme ni volume fixe). Les changements d'état sont la fusion, l'évaporation, la condensation."}
+  ]
+}
