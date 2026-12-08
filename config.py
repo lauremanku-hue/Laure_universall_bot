@@ -33,6 +33,9 @@ class Config:
     ]
 
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    WHATSAPP_PROVIDER = os.getenv("WHATSAPP_PROVIDER", "wassenger")
+    WHATSAPP_CLOUD_TOKEN = os.getenv("WHATSAPP_CLOUD_TOKEN", "")
+    WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
     WASSENGER_API_KEY = os.getenv("WASSENGER_API_KEY", "")
     WASSENGER_DEVICE = os.getenv("WASSENGER_DEVICE", "")
     FACEBOOK_PAGE_TOKEN = os.getenv("FACEBOOK_PAGE_TOKEN", "")

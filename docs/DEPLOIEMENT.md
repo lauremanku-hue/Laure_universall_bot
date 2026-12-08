@@ -116,10 +116,20 @@ ngrok http 5000          # donne https://xxxx.ngrok-free.app
 # ou : cloudflared tunnel --url http://localhost:5000
 ```
 
-- **WhatsApp (Wassenger)** : compte sur wassenger.com (essai gratuit),
-  connecter le numero via QR code, recuperer `WASSENGER_API_KEY` et
-  `WASSENGER_DEVICE` dans le `.env`, puis mettre l'URL de webhook
-  `https://xxxx.ngrok-free.app/webhooks/wassenger` dans le tableau de bord.
+- **WhatsApp — option 1 : API officielle Meta (gratuite, recommandee)**
+  `WHATSAPP_PROVIDER=cloud` dans le `.env`. Sur
+  developers.facebook.com : creer une app > produit **WhatsApp** >
+  *API Setup* : recuperer `WHATSAPP_CLOUD_TOKEN` (token temporaire 24h,
+  puis token permanent) et `WHATSAPP_PHONE_NUMBER_ID`. Webhook Meta :
+  `https://xxxx.ngrok-free.app/webhooks/whatsapp` avec verify token
+  `laure-verify` (valeur de `FACEBOOK_VERIFY_TOKEN`). Limite Meta : pas de
+  groupes WhatsApp, conversations privees uniquement. Les reponses de
+  service (24h) sont gratuites.
+- **WhatsApp — option 2 : Wassenger (passerelle, groupes OK)** : compte sur
+  wassenger.com (essai gratuit), connecter le numero via QR code,
+  recuperer `WASSENGER_API_KEY` et `WASSENGER_DEVICE` dans le `.env`
+  (`WHATSAPP_PROVIDER=wassenger`), puis webhook
+  `https://xxxx.ngrok-free.app/webhooks/wassenger`.
 - **Facebook** : app sur developers.facebook.com, produit *Messenger*,
   Page Facebook, token de page dans `FACEBOOK_PAGE_TOKEN`, verify token dans
   `FACEBOOK_VERIFY_TOKEN`, puis webhook
@@ -134,6 +144,8 @@ Telegram, lui, marche sans aucune URL publique (mode polling).
 | **Oracle Cloud Free Tier** | VPS gratuit a vie (ARM, 4 coeurs / 24 Go) — la meilleure option gratuite permanente ; demande une carte pour verification |
 | **Ton propre PC** | Suffisant pour les tests : Docker + polling, a condition de le laisser allume |
 | Railway / Render (free) | Services qui s'endorment ou quotas limites — deconseille pour un bot 24h/24 |
+| **VPS pas cher** (~4-6 EUR/mois, payable par carte/PayPal) | Hetzner, Contabo, Hostinger — fiable si le gratuit bloque |
+| **Un vieux telephone Android + Termux** | Gratuit, sans carte : Python + Redis + PostgreSQL s'installent dans Termux ; demande un guide dedie |
 
 ## Voie B — Production complete (plus tard)
 

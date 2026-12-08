@@ -103,6 +103,42 @@ def tiktok_webhook():
     return jsonify(ok=True, note="tiktok: envoi de messages indisponible via l'API publique")
 
 
+@webhooks_bp.get("/webhooks/whatsapp")
+def whatsapp_cloud_verify():
+    mode = request.args.get("hub.mode")
+    token = request.args.get("hub.verify_token")
+    challenge = request.args.get("hub.challenge")
+    if mode == "subscribe" and token == current_app.config["FACEBOOK_VERIFY_TOKEN"]:
+        return challenge or "", 200
+    return jsonify(ok=False), 403
+
+
+@webhooks_bp.post("/webhooks/whatsapp")
+def whatsapp_cloud_webhook():
+    """Messages entrants de l'API officielle WhatsApp Cloud (Meta)."""
+    data = request.get_json(silent=True) or {}
+    for entry in data.get("entry", []):
+        for change in entry.get("changes", []):
+            value = change.get("value", {}) or {}
+            contacts = value.get("contacts") or [{}]
+            display_name = ((contacts[0] or {}).get("profile") or {}).get("name")
+            for msg in value.get("messages", []):
+                if msg.get("type") != "text":
+                    continue
+                sender = msg.get("from")
+                if not sender:
+                    continue
+                incoming = IncomingMessage(
+                    platform="whatsapp",
+                    platform_user_id=str(sender),
+                    display_name=display_name,
+                    text=(msg.get("text") or {}).get("body", "") or "",
+                    raw=data,
+                )
+                bot.handle(incoming)
+    return jsonify(ok=True)
+
+
 @webhooks_bp.post("/webhooks/orange")
 def orange_webhook():
     """Notification Orange Money (notif_url).
