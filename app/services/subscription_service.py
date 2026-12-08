@@ -41,7 +41,7 @@ EXPIRED = (
 )
 
 OM_CONFIRM = (
-    "💳 Paiement *Orange Money* de *{amount} {currency}* pour la formule "
+    "💳 Paiement mobile de *{amount} {currency}* pour la formule "
     "*{label}*.\n\n"
     "Clique sur ce lien pour payer :\n{url}\n\n"
     "D\u00e8s que le paiement est confirm\u00e9 (lien valable ~30 min), ton Premium "

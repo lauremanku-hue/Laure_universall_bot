@@ -126,7 +126,7 @@ def poll_orange_payment(payment_public_id: str, attempt: int = 0):
     from app.extensions import db
     from app.models.subscription import Payment, PaymentStatus
     from app.models.user import aware
-    from app.services import orange_money
+    from app.services import notchpay, orange_money
 
     app = _flask_app()
     with app.app_context():
@@ -134,16 +134,19 @@ def poll_orange_payment(payment_public_id: str, attempt: int = 0):
         if payment is None or payment.status != PaymentStatus.PENDING:
             return f"ignor\u00e9 ({payment_public_id})"
 
-        status = orange_money.get_transaction_status(
-            order_id=payment.reference,
-            amount=payment.amount,
-            pay_token=payment.provider_ref,
-        )
+        if payment.provider == "notchpay":
+            status = notchpay.get_payment_status(payment.provider_ref)
+        else:
+            status = orange_money.get_transaction_status(
+                order_id=payment.reference,
+                amount=payment.amount,
+                pay_token=payment.provider_ref,
+            )
         if status == "SUCCESS":
             label = payment.approve()
             _notify_user(
                 payment,
-                f"\U0001f389 Paiement Orange Money re\u00e7u ! Ton abonnement *{label}* est actif jusqu'au "
+                f"\U0001f389 Paiement re\u00e7u ! Ton abonnement *{label}* est actif jusqu'au "
                 f"{aware(payment.user.premium_until):%d/%m/%Y}. Bon amusement ! \U0001f680",
             )
             return "activ\u00e9"
@@ -151,7 +154,7 @@ def poll_orange_payment(payment_public_id: str, attempt: int = 0):
             payment.reject()
             _notify_user(
                 payment,
-                "\u274c Le paiement Orange Money a \u00e9chou\u00e9 ou a \u00e9t\u00e9 annul\u00e9. "
+                "\u274c Le paiement a \u00e9chou\u00e9 ou a \u00e9t\u00e9 annul\u00e9. "
                 "R\u00e9essaie avec `payer <formule> om` ou passe par le paiement manuel.",
             )
             return "\u00e9chou\u00e9"
@@ -166,7 +169,7 @@ def poll_orange_payment(payment_public_id: str, attempt: int = 0):
 
 @celery.task(name="app.tasks.celery_app.sweep_pending_auto_payments")
 def sweep_pending_auto_payments():
-    """Expire les paiements Orange Money restés sans réponse plus de 30 minutes."""
+    """Expire les paiements auto restés sans réponse plus de 30 minutes."""
     from datetime import timedelta
 
     from app.extensions import db
@@ -185,7 +188,7 @@ def sweep_pending_auto_payments():
                 payment.reject()
                 _notify_user(
                     payment,
-                    "⌛ Le lien de paiement Orange Money a expiré sans confirmation. "
+                    "⌛ Le lien de paiement a expiré sans confirmation. "
                     "Relance avec `payer <formule> om`.",
                 )
                 expired += 1

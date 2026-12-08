@@ -72,17 +72,29 @@ GET    /api/admin/subscriptions
 GET    /api/admin/stats
 ```
 
-## Paiement automatique (Orange Money)
+## Paiement automatique (NotchPay ou Orange Money)
 
-1. Créer une application sur [developer.orange.com](https://developer.orange.com)
-   avec l'API **Orange Money Web Payment** (Cameroun) : récupérer
-   `ORANGE_CLIENT_ID`, `ORANGE_CLIENT_SECRET` et `ORANGE_MERCHANT_KEY`.
+Deux fournisseurs au choix via `PAYMENT_PROVIDER` dans `.env` :
+
+- **`notchpay`** (recommandé, clés immédiates) : agréateur camerounais,
+  canal Orange Money + MTN MoMo. Créer un compte sur
+  [business.notchpay.co](https://business.notchpay.co), récupérer les clés dans
+  **Settings > API Keys** puis renseigner `NOTCHPAY_PUBLIC_KEY`,
+  `NOTCHPAY_PRIVATE_KEY`, `NOTCHPAY_WEBHOOK_SECRET` et
+  `NOTCHPAY_CALLBACK_URL=https://ton-domaine/paiement/retour`.
+  Enregistrer le webhook `https://ton-domaine/webhooks/notchpay`
+  (événements `payment.complete`, `payment.failed`).
+- **`orange`** (direct, délai 1-2 semaines) : créer une application sur
+  [developer.orange.com](https://developer.orange.com) avec l'API
+  **Orange Money Web Payment** (Cameroun) : récupérer
+  `ORANGE_CLIENT_ID`, `ORANGE_CLIENT_SECRET` et `ORANGE_MERCHANT_KEY`.
 2. Renseigner les variables `ORANGE_*` dans `.env` :
    - sandbox : `ORANGE_ENV=dev`, `ORANGE_CURRENCY=OUV`
    - production : `ORANGE_ENV=prod`, `ORANGE_CURRENCY=XAF`
    - `ORANGE_NOTIF_URL=https://ton-domaine/webhooks/orange`
-3. Le flux : `payer 1m om` → le bot envoie un **lien de paiement** →
-   l'utilisateur paie avec son compte OM → notification `/webhooks/orange` +
+3. Le flux (identique pour les deux fournisseurs) : `payer 1m om` →
+   le bot envoie un **lien de paiement** → l'utilisateur paie →
+   notification `/webhooks/notchpay` ou `/webhooks/orange` +
    vérification du statut (polling Celery) → premium activé automatiquement et
    notification envoyée. Sans confirmation en 30 min, le paiement expire.
 
@@ -111,5 +123,5 @@ Adaptateurs par plateforme : Telegram · Wassenger (WhatsApp) · Facebook · Tik
 ## Tests
 
 ```bash
-pytest -q   # 41 tests (modèles, bot, modules, API, Orange Money, contenus)
+pytest -q   # 51 tests (modèles, bot, modules, API, Orange Money, contenus)
 ```

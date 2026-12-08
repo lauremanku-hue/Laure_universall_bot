@@ -112,3 +112,43 @@ def orange_webhook():
         return jsonify(ok=True, note="paiement inconnu")
     poll_orange_payment.delay(payment.public_id)
     return jsonify(ok=True)
+
+
+@webhooks_bp.post("/webhooks/notchpay")
+def notchpay_webhook():
+    """Notification NotchPay (agregateur Orange Money/MTN).
+
+    La signature HMAC-SHA256 (entete notchpay-signature) est verifiee avant
+    traitement, puis le statut est re-confirme cote API (poll task).
+    """
+    from app.services import notchpay as notchpay_service
+
+    raw = request.get_data() or b""
+    signature = request.headers.get("notchpay-signature", "")
+    if not notchpay_service.verify_webhook_signature(raw, signature):
+        return jsonify(ok=False, error="signature invalide"), 400
+
+    data = request.get_json(silent=True) or {}
+    event = str(data.get("event") or data.get("type") or "").lower()
+    transaction = data.get("transaction") or (data.get("data") or {}).get("transaction") or {}
+    reference = transaction.get("reference") or data.get("reference")
+    if not reference or event not in (
+        "payment.complete",
+        "payment.completed",
+        "payment.success",
+        "payment.failed",
+        "payment.cancelled",
+        "payment.canceled",
+    ):
+        return jsonify(ok=True, note="evenement ignore")
+
+    from app.models.subscription import Payment
+    from app.tasks.celery_app import poll_orange_payment
+
+    payment = Payment.query.filter_by(provider_ref=str(reference)).first()
+    if payment is None:
+        payment = Payment.query.filter_by(reference=str(reference)).first()
+    if payment is None:
+        return jsonify(ok=True, note="paiement inconnu")
+    poll_orange_payment.delay(payment.public_id)
+    return jsonify(ok=True)

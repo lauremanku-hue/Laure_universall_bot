@@ -36,6 +36,8 @@ class Config:
     FACEBOOK_PAGE_TOKEN = os.getenv("FACEBOOK_PAGE_TOKEN", "")
     FACEBOOK_VERIFY_TOKEN = os.getenv("FACEBOOK_VERIFY_TOKEN", "laure-verify")
 
+    PAYMENT_PROVIDER = os.getenv("PAYMENT_PROVIDER", "orange")
+
     ORANGE_BASE_URL = os.getenv("ORANGE_BASE_URL", "https://api.orange.com")
     ORANGE_CLIENT_ID = os.getenv("ORANGE_CLIENT_ID", "")
     ORANGE_CLIENT_SECRET = os.getenv("ORANGE_CLIENT_SECRET", "")
@@ -45,6 +47,13 @@ class Config:
     ORANGE_RETURN_URL = os.getenv("ORANGE_RETURN_URL", "https://exemple.com/paiement/retour")
     ORANGE_CANCEL_URL = os.getenv("ORANGE_CANCEL_URL", "https://exemple.com/paiement/annule")
     ORANGE_NOTIF_URL = os.getenv("ORANGE_NOTIF_URL", "")
+
+    NOTCHPAY_BASE_URL = os.getenv("NOTCHPAY_BASE_URL", "https://api.notchpay.co")
+    NOTCHPAY_PUBLIC_KEY = os.getenv("NOTCHPAY_PUBLIC_KEY", "")
+    NOTCHPAY_PRIVATE_KEY = os.getenv("NOTCHPAY_PRIVATE_KEY", "")
+    NOTCHPAY_WEBHOOK_SECRET = os.getenv("NOTCHPAY_WEBHOOK_SECRET", "")
+    NOTCHPAY_CURRENCY = os.getenv("NOTCHPAY_CURRENCY", "XAF")
+    NOTCHPAY_CALLBACK_URL = os.getenv("NOTCHPAY_CALLBACK_URL", "")
 
     STICKER_UPLOAD_DIR = os.getenv("STICKER_UPLOAD_DIR", "/tmp/laure_stickers")
     DOWNLOAD_DIR = os.getenv("DOWNLOAD_DIR", "/tmp/laure_downloads")

@@ -66,6 +66,7 @@ class Payment(db.Model):
     notif_token = db.Column(db.String(128), index=True)
     method = db.Column(db.Enum(PaymentMethod), default=PaymentMethod.MANUAL, nullable=False)
     status = db.Column(db.Enum(PaymentStatus), default=PaymentStatus.PENDING, nullable=False)
+    provider = db.Column(db.String(16), default="orange", nullable=False)
     reference = db.Column(db.String(255))
     note = db.Column(db.String(500))
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow)
@@ -110,6 +111,7 @@ class Payment(db.Model):
             "period_label": PREMIUM_PERIODS[self.period_key][0],
             "method": self.method.value,
             "status": self.status.value,
+            "provider": self.provider,
             "price": self.price,
             "amount": self.amount,
             "currency": self.currency,
